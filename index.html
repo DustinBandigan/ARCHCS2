@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member 2 - Rounding Methods</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 650px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 5px;
+      box-sizing: border-box;
+    }
+
+    button {
+      margin-top: 20px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 25px;
+    }
+
+    th, td {
+      padding: 12px;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+
+    #error {
+      color: red;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Rounding Methods Simulator</h1>
+
+  <label>Input Format</label>
+  <select id="format">
+    <option value="decimal">Decimal</option>
+    <option value="binary">Binary</option>
+  </select>
+
+  <label>Enter Number</label>
+  <input id="number" value="12.345">
+
+  <label>Digits/Bits After the Point</label>
+  <input
+    id="precision"
+    type="number"
+    min="0"
+    max="100"
+    value="2"
+  >
+
+  <button id="calculate">Calculate</button>
+
+  <p id="error"></p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Rounding Method</th>
+        <th>Result</th>
+      </tr>
+    </thead>
+
+    <tbody id="results"></tbody>
+  </table>
+
+  <script type="module">
+    import { roundAll } from "./js/rounding.js";
+
+    const $ = id => document.getElementById(id);
+
+    $("calculate").addEventListener("click", () => {
+      $("error").textContent = "";
+      $("results").replaceChildren();
+
+      try {
+        const results = roundAll(
+          $("number").value,
+          $("format").value,
+          Number($("precision").value)
+        );
+
+        const methods = [
+          ["Chopping", results.chopping],
+          ["Round-up (+Infinity)", results.roundUp],
+          ["Round-down (-Infinity)", results.roundDown],
+          ["Round-to-nearest ties-to-even", results.nearestEven]
+        ];
+
+        methods.forEach(([method, result]) => {
+          const row = document.createElement("tr");
+
+          const methodCell = document.createElement("td");
+          methodCell.textContent = method;
+
+          const resultCell = document.createElement("td");
+          resultCell.textContent = result;
+
+          row.appendChild(methodCell);
+          row.appendChild(resultCell);
+
+          $("results").appendChild(row);
+        });
+
+      } catch (error) {
+        $("error").textContent = error.message;
+      }
+    });
+
+    $("calculate").click();
+  </script>
+
+</body>
+</html>
