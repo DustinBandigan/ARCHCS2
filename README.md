@@ -26,7 +26,7 @@ A web-based application that simulates a **Decimal 32-bit Floating-Point Machine
 *   **Vanilla JavaScript (ES6 Modules):** For the core IEEE 754 mathematical engine. Custom bitwise logic was written to simulate the hardware ALU (Arithmetic Logic Unit) for accurate step-by-step outputs without relying solely on built-in language math functions.
 
 ## 📂 Repository Structure
-
+```text
 ├── index.html          # Main GUI and layout
 ├── style.css           # Styling for the application
 ├── README.md           # Project documentation
