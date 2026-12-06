@@ -50,7 +50,27 @@ The default configuration used for analysis and testing:
 
 ---
 
-## How to Run
+## Test Cases
+
+Let `n` = the target number of mantissa bits to keep for the rounding module.
+
+### a. Conversion Module (Normal, Special, and Edge Cases)
+- **Normal Case:** `12.5` → `0 | 10000010 | 10010000000000000000000`
+- **Negative Case:** `-3.75` → `1 | 10000000 | 11100000000000000000000`
+- **Zero Case:** `0.0` → `0 | 00000000 | 00000000000000000000000`
+- **Special Case (Positive Infinity):** `Infinity` → `0 | 11111111 | 00000000000000000000000`
+- **Special Case (Negative Infinity):** `-Infinity` → `1 | 11111111 | 00000000000000000000000`
+- **Special Case (NaN):** `NaN` → `0 | 11111111 | 10000000000000000000000`
+
+### b. Rounding Methods Module
+- **Decimal Input:** `1.23456789` rounded to 4 digits.
+- **Binary Input:** `-101.1011` rounded to 2 bits.
+
+## Analysis & Results
+
+All results below assume the custom JavaScript ALU engine is handling the logic, rather than relying on built-in JavaScript math shortcuts. The tests were conducted using the default 32-bit single-precision configuration.
+
+
 
 
 
