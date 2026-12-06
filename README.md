@@ -211,6 +211,9 @@ All results below assume the custom JavaScript ALU engine is handling the logic,
 
 <img width="1205" height="940" alt="image" src="https://github.com/user-attachments/assets/8542cb2f-6369-4a90-8aab-759202d6472c" />
 
+<img width="498" height="339" alt="image" src="https://github.com/user-attachments/assets/b455569b-1bdd-454e-9810-1e56c1def261" />
+
+
 <img width="1086" height="878" alt="image" src="https://github.com/user-attachments/assets/e1dcdf08-e22d-46d9-80e2-40b347f5e154" />
 
 <img width="484" height="922" alt="image" src="https://github.com/user-attachments/assets/1cd6313f-1b64-446f-8520-8270cba27a3d" />
