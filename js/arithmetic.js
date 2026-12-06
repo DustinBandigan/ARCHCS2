@@ -145,6 +145,7 @@ const DIGITS = 7; // Decimal32 has a 7 digit coefficient
 const LOWEST = 10n ** BigInt(DIGITS - 1); // 1000000, smallest 7 digit number
 const HIGHEST = 10n ** BigInt(DIGITS);    // 10000000, first 8 digit number
  
+// Divides absNum / den after multiplying by 10^(-exp), gives quotient and remainder
 function divideScaled(absNum, den, exp) {
   let n = absNum;
   let d = den;
@@ -183,9 +184,8 @@ const MAX_EXP = 90;   // bigger than this is overflow (largest value is 9.999999
  
 // rounds a fraction to 7 significant digits (round to nearest, ties to even)
 // also checks for overflow and underflow
-function roundToSevenDigits(num, den, steps) {
+function roundToSevenDigits(num, den) {
   if (num === 0n) {
-    steps.push("The exact result is 0, nothing to round.");
     return { result: "0", coefficient: 0n, exponent: 0, overflow: false, underflow: false };
   }
  
@@ -206,17 +206,12 @@ function roundToSevenDigits(num, den, steps) {
     parts = divideScaled(absNum, den, exp);
   }
  
-  steps.push("Scale so there are exactly 7 digits: exponent = " + exp);
- 
   // underflow: the exponent is too small, so we use the smallest exponent
   // and keep fewer than 7 digits (a subnormal number)
   if (exp < MIN_EXP) {
     exp = MIN_EXP;
     parts = divideScaled(absNum, den, exp);
-    steps.push("Exponent is below " + MIN_EXP + " (underflow), so use exponent " + MIN_EXP + " and keep fewer digits");
   }
- 
-  steps.push("Quotient = " + parts.q + ", remainder = " + parts.r + " out of " + parts.d);
  
   // round to nearest, ties to even
   let q = parts.q;
@@ -224,31 +219,27 @@ function roundToSevenDigits(num, den, steps) {
   const isOdd = q % 2n === 1n;
  
   if (parts.r === 0n) {
-    steps.push("Remainder is 0, so no rounding is needed.");
+    // exact, so no rounding is needed
   } else if (twiceRemainder > parts.d) {
+    // more than half, so round up
     q = q + 1n;
-    steps.push("Remainder is more than half, so round up to " + q);
   } else if (twiceRemainder === parts.d) {
+    // exactly half, so round to the even neighbour
     if (isOdd) {
       q = q + 1n;
-      steps.push("Remainder is exactly half and " + parts.q + " is odd, so round up to " + q);
-    } else {
-      steps.push("Remainder is exactly half and " + parts.q + " is even, so keep it");
     }
   } else {
-    steps.push("Remainder is less than half, so keep " + q);
+    // less than half, so keep q
   }
  
   // rounding up can make 9999999 become 10000000 (8 digits)
   if (q === HIGHEST) {
     q = LOWEST;
     exp = exp + 1;
-    steps.push("Rounding gave 8 digits, so use " + q + " and add 1 to the exponent");
   }
  
   // overflow: the number is too big for Decimal32, so the result is Infinity
   if (exp > MAX_EXP) {
-    steps.push("Exponent " + exp + " is above " + MAX_EXP + " (overflow), so the result is Infinity");
     return {
       result: negative ? "-Infinity" : "Infinity",
       coefficient: null,
@@ -260,15 +251,11 @@ function roundToSevenDigits(num, den, steps) {
  
   // underflow all the way to zero
   if (q === 0n) {
-    steps.push("The result is too small and rounds to 0 (underflow)");
     return { result: "0", coefficient: 0n, exponent: MIN_EXP, overflow: false, underflow: true };
   }
  
   // fewer than 7 digits at the smallest exponent means a subnormal number
   const underflow = q < LOWEST;
-  if (underflow) {
-    steps.push("Only " + q.toString().length + " digits are left, so this is a subnormal number (underflow)");
-  }
  
   const result = makeDecimalString(negative, q, exp);
   return {
@@ -310,9 +297,9 @@ export function calculate(operation, a, b, options = {}) {
   const A = parseInput(a, aFormat);
   const B = parseInput(b, bFormat);
  
-  const steps = [];
-  steps.push("A = " + a + " (" + aFormat + "), B = " + b + " (" + bFormat + ")");
  
+  // special cases: NaN, Infinity, or dividing by zero
+  // JavaScript already follows the IEEE rules for these (e.g. 1/0 = Infinity, 0/0 = NaN)
   const aIsSpecial = typeof A === "number";
   const bIsSpecial = typeof B === "number";
   const divideByZero = operation === "divide" && !bIsSpecial && B.num === 0n;
@@ -324,10 +311,7 @@ export function calculate(operation, a, b, options = {}) {
     } else {
       special = signOf(A) / signOf(B);
     }
-    steps.push("Special case, result is " + special);
     const formats = decimalToDecimal32(String(special));
-    steps.push("Decimal32 binary = " + formats.binary);
-    steps.push("Decimal32 hex = " + formats.hex);
     return {
       result: String(special),
       notation: null,
@@ -336,8 +320,7 @@ export function calculate(operation, a, b, options = {}) {
       coefficient: null,
       exponent: null,
       overflow: false,
-      underflow: false,
-      steps: steps
+      underflow: false
     };
   }
  
@@ -360,12 +343,12 @@ export function calculate(operation, a, b, options = {}) {
     den = -den;
   }
  
-  steps.push("Exact result = " + num + "/" + den);
-  steps.push("Round to " + DIGITS + " significant digits (nearest, ties to even):");
  
-  const rounded = roundToSevenDigits(num, den, steps);
-  steps.push("Final result (decimal) = " + rounded.result);
+  const rounded = roundToSevenDigits(num, den);
  
+  // convert the result to IEEE 754 Decimal32 using the converter
+  // we give it the coefficient and exponent (e.g. "925e-2") so the converter
+  // uses exactly the digits we rounded to
   let encodeInput;
   let notation = null;
   let finalCoefficient = rounded.coefficient;
@@ -388,13 +371,8 @@ export function calculate(operation, a, b, options = {}) {
     notation = finalCoefficient + " × 10" + toSuperscript(finalExponent);
   }
  
-  if (notation !== null) {
-    steps.push("Decimal32 form = " + notation);
-  }
  
   const formats = decimalToDecimal32(encodeInput);
-  steps.push("Decimal32 binary = " + formats.binary);
-  steps.push("Decimal32 hex = " + formats.hex);
  
   return {
     result: rounded.result,
@@ -404,8 +382,7 @@ export function calculate(operation, a, b, options = {}) {
     coefficient: finalCoefficient === null ? null : finalCoefficient.toString(),
     exponent: finalExponent,
     overflow: rounded.overflow,
-    underflow: rounded.underflow,
-    steps: steps
+    underflow: rounded.underflow
   };
 }
  
