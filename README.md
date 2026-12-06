@@ -185,6 +185,38 @@ All results below assume the custom JavaScript ALU engine is handling the logic,
 ├── style.css           # Styling for the application
 ├── README.md           # Project documentation
 └── js/
-    ├── main.js         # UI event listeners and DOM manipulation
+    ├── decimal32.js    # Custom logic for decimal conversion
     ├── rounding.js     # Custom logic for all 4 rounding methods
     └── arithmetic.js   # Custom logic for subtraction and division
+
+
+```
+---
+
+## Snapshot
+
+1. Decimal32 Converter (Normal & Special)
+
+<img width="1325" height="952" alt="image" src="https://github.com/user-attachments/assets/33f89140-80a3-4f36-b990-5dd8e474c0e0" />
+
+<img width="1317" height="955" alt="image" src="https://github.com/user-attachments/assets/c3758709-e6ab-4093-8e06-970e3979950d" />
+
+2. Rounding Methods (Normal & Edge Cases)
+
+<img width="1191" height="952" alt="image" src="https://github.com/user-attachments/assets/8c95c313-c1bc-4c49-b1f4-e916c00abc23" />
+
+<img width="1213" height="937" alt="image" src="https://github.com/user-attachments/assets/0a27393a-7951-4d52-b918-5a6800a67083" />
+
+3. Arithmetic Operations (Normal, Hex, & Special)
+
+<img width="1205" height="940" alt="image" src="https://github.com/user-attachments/assets/8542cb2f-6369-4a90-8aab-759202d6472c" />
+
+<img width="1086" height="878" alt="image" src="https://github.com/user-attachments/assets/e1dcdf08-e22d-46d9-80e2-40b347f5e154" />
+
+<img width="484" height="922" alt="image" src="https://github.com/user-attachments/assets/1cd6313f-1b64-446f-8520-8270cba27a3d" />
+
+
+
+
+
+    
