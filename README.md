@@ -34,7 +34,7 @@ A 32-bit floating-point number follows the IEEE 754 standard and is divided into
 - **Mantissa (23 bits):** Represents the fractional part of the significand.
 
 **Bit Allocation:**
-```text
+
 | Sign (1 bit) | Exponent (8 bits) | Mantissa (23 bits) |
 
 ---
