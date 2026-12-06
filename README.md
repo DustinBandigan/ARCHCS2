@@ -210,9 +210,13 @@ All results below assume the custom JavaScript ALU engine is handling the logic,
 3. Arithmetic Operations (Normal, Hex, & Special)
 
 <img width="1205" height="940" alt="image" src="https://github.com/user-attachments/assets/8542cb2f-6369-4a90-8aab-759202d6472c" />
+<img width="455" height="324" alt="image" src="https://github.com/user-attachments/assets/91e5340a-14ef-4541-b04b-6d1fd7a910bc" />
 
+<img width="1033" height="956" alt="image" src="https://github.com/user-attachments/assets/a46b5996-92fb-488b-a085-eefb6033186d" />
 <img width="498" height="339" alt="image" src="https://github.com/user-attachments/assets/b455569b-1bdd-454e-9810-1e56c1def261" />
 
+<img width="1164" height="948" alt="image" src="https://github.com/user-attachments/assets/359126c1-ebb3-492f-98e4-c631bac25de1" />
+<img width="476" height="316" alt="image" src="https://github.com/user-attachments/assets/a67630cf-58fb-4a1e-b8ae-d88c14a69608" />
 
 <img width="1086" height="878" alt="image" src="https://github.com/user-attachments/assets/e1dcdf08-e22d-46d9-80e2-40b347f5e154" />
 
