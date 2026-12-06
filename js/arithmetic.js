@@ -19,7 +19,7 @@ function decodeDeclet(bits) {
   const w = Number(bits[7]);
   const x = Number(bits[8]);
   const y = Number(bits[9]);
-
+ 
   const pqr = 4 * p + 2 * q + r;
   const stu = 4 * s + 2 * t + u;
   const wxy = 4 * w + 2 * x + y;
@@ -260,7 +260,33 @@ function fractionToString(f) {
   }
   const denText = f.den.toString();
   if (denText !== "1" + "0".repeat(denText.length - 1)) {
-    return f.num + " / " + f.den; // not a power of 10, like 2 / 3
+    // not a power of 10 (like 125 / 70), so do long division to get the decimal
+    const isNegative = f.num < 0n;
+    const top = isNegative ? -f.num : f.num;
+    const whole = top / f.den;
+    let remainder = top % f.den;
+    let text = whole.toString();
+    if (remainder === 0n) {
+      return isNegative ? "-" + text : text;
+    }
+    text = text + ".";
+    let sigDigits = 0; // digits counted from the first non-zero digit
+    if (whole > 0n) {
+      sigDigits = whole.toString().length;
+    }
+    while (remainder !== 0n && sigDigits < 12) {
+      remainder = remainder * 10n;
+      const digit = remainder / f.den;
+      remainder = remainder % f.den;
+      text = text + digit;
+      if (sigDigits > 0 || digit > 0n) {
+        sigDigits = sigDigits + 1;
+      }
+    }
+    if (remainder !== 0n) {
+      text = text + "..."; // the digits keep going
+    }
+    return isNegative ? "-" + text : text;
   }
   const negative = f.num < 0n;
   const absNum = negative ? -f.num : f.num;
@@ -444,7 +470,7 @@ export function calculate(operation, a, b, options = {}) {
  
  
   const rounded = roundToSevenDigits(num, den);
-
+ 
   let encodeInput;
   let notation = null;
   let finalCoefficient = rounded.coefficient;
