@@ -83,6 +83,7 @@
 
     .mono {
       font-family: monospace;
+      word-break: break-all;
     }
 
     .error {
@@ -96,6 +97,7 @@
   <div class="tabs">
     <button class="tab-btn active" data-tab="tab-decimal32">Decimal32 Converter</button>
     <button class="tab-btn" data-tab="tab-rounding">Rounding Methods</button>
+    <button class="tab-btn" data-tab="tab-arithmetic">Subtraction & Division</button>
   </div>
 
   <!-- Tab 1: IEEE 754 Decimal32 Converter -->
@@ -166,9 +168,60 @@
     </table>
   </section>
 
+  
+  <!-- Tab 3: Subtraction & Division -->
+  <section id="tab-arithmetic" class="tab-panel">
+    <h1>Subtraction &amp; Division</h1>
+
+    <label>Operation</label>
+    <select id="arith-op">
+      <option value="subtract">Subtraction (A − B)</option>
+      <option value="divide">Division (A ÷ B)</option>
+    </select>
+
+    <label>Operand A Format</label>
+    <select id="arith-a-format">
+      <option value="decimal">Decimal</option>
+      <option value="hex">IEEE 754 Hexadecimal (8 digits)</option>
+    </select>
+
+    <label>Operand A</label>
+    <input id="arith-a" value="12.5">
+
+    <label>Operand B Format</label>
+    <select id="arith-b-format">
+      <option value="decimal">Decimal</option>
+      <option value="hex">IEEE 754 Hexadecimal (8 digits)</option>
+    </select>
+
+    <label>Operand B</label>
+    <input id="arith-b" value="3.25">
+
+    <button id="arith-calc">Calculate</button>
+
+    <p id="arith-error" class="error"></p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Representation</th>
+          <th>Output</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Decimal</td><td id="arith-result" class="mono"></td></tr>
+        <tr><td>Decimal32 Form</td><td id="arith-notation" class="mono"></td></tr>
+        <tr><td>Binary (Spaced)</td><td id="arith-binary" class="mono"></td></tr>
+        <tr><td>Hexadecimal</td><td id="arith-hex" class="mono"></td></tr>
+        <tr><td>Overflow / Underflow</td><td id="arith-flags"></td></tr>
+      </tbody>
+    </table>
+  </section>
+
   <script type="module">
     import { roundAll } from "./js/rounding.js";
     import { decimalToDecimal32 } from "./js/decimal32.js";
+    import { calculate } from "./js/arithmetic.js";
 
     const $ = id => document.getElementById(id);
 
@@ -240,6 +293,45 @@
     });
 
     $("calculate").click();
+
+    // --- Subtraction & Division Logic ---
+    $("arith-calc").addEventListener("click", () => {
+      $("arith-error").textContent = "";
+      $("arith-result").textContent = "";
+      $("arith-notation").textContent = "";
+      $("arith-binary").textContent = "";
+      $("arith-hex").textContent = "";
+      $("arith-flags").textContent = "";
+
+      try {
+        const out = calculate(
+          $("arith-op").value,
+          $("arith-a").value,
+          $("arith-b").value,
+          {
+            aFormat: $("arith-a-format").value,
+            bFormat: $("arith-b-format").value
+          }
+        );
+
+        $("arith-result").textContent = out.result;
+        $("arith-notation").textContent = out.notation === null ? "N/A" : out.notation;
+        $("arith-binary").textContent = out.binary;
+        $("arith-hex").textContent = out.hex;
+
+        if (out.overflow) {
+          $("arith-flags").textContent = "Overflow";
+        } else if (out.underflow) {
+          $("arith-flags").textContent = "Underflow";
+        } else {
+          $("arith-flags").textContent = "None";
+        }
+      } catch (error) {
+        $("arith-error").textContent = error.message;
+      }
+    });
+
+    $("arith-calc").click();
   </script>
 
 </body>

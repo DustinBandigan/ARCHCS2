@@ -1,5 +1,5 @@
-import { decimalToDecimal32 } from "./converter.js";
-
+import { decimalToDecimal32 } from "./decimal32.js";
+ 
 function decodeDeclet(declet) {
   const p = (declet >> 9) & 1;
   const q = (declet >> 8) & 1;
@@ -18,7 +18,7 @@ function decodeDeclet(declet) {
   function big(a) {
     return 8 + a;
   }
-
+ 
   if (v === 0) {
     return [small(p, q, r), small(s, t, u), small(w, x, y)];
   }
@@ -145,7 +145,6 @@ const DIGITS = 7; // Decimal32 has a 7 digit coefficient
 const LOWEST = 10n ** BigInt(DIGITS - 1); // 1000000, smallest 7 digit number
 const HIGHEST = 10n ** BigInt(DIGITS);    // 10000000, first 8 digit number
  
-// Divides absNum / den after multiplying by 10^(-exp), gives quotient and remainder
 function divideScaled(absNum, den, exp) {
   let n = absNum;
   let d = den;
@@ -314,8 +313,6 @@ export function calculate(operation, a, b, options = {}) {
   const steps = [];
   steps.push("A = " + a + " (" + aFormat + "), B = " + b + " (" + bFormat + ")");
  
-  // special cases: NaN, Infinity, or dividing by zero
-  // JavaScript already follows the IEEE rules for these (e.g. 1/0 = Infinity, 0/0 = NaN)
   const aIsSpecial = typeof A === "number";
   const bIsSpecial = typeof B === "number";
   const divideByZero = operation === "divide" && !bIsSpecial && B.num === 0n;
@@ -369,11 +366,10 @@ export function calculate(operation, a, b, options = {}) {
   const rounded = roundToSevenDigits(num, den, steps);
   steps.push("Final result (decimal) = " + rounded.result);
  
-  // convert the result to IEEE 754 Decimal32 using the converter
-  // we give it the 7 digit coefficient and exponent (e.g. "9250000e-6")
-  // so the converter uses exactly the digits we rounded to
   let encodeInput;
   let notation = null;
+  let finalCoefficient = rounded.coefficient;
+  let finalExponent = rounded.exponent;
   if (rounded.overflow) {
     encodeInput = rounded.result; // "Infinity" or "-Infinity"
   } else if (rounded.coefficient === 0n) {
@@ -381,8 +377,15 @@ export function calculate(operation, a, b, options = {}) {
     encodeInput = rounded.underflow ? "0e" + MIN_EXP : "0";
     notation = "0";
   } else {
-    encodeInput = rounded.coefficient.toString() + "e" + rounded.exponent;
-    notation = rounded.coefficient + " × 10" + toSuperscript(rounded.exponent);
+    // drop zeros at the end of the fraction part so we match the converter
+    // e.g. 9250000 x 10^-6 becomes 925 x 10^-2, and -1000000 x 10^-6 becomes -1 x 10^0
+    // (we stop at exponent 0 so whole numbers like 100 keep their zeros)
+    while (finalExponent < 0 && finalCoefficient % 10n === 0n) {
+      finalCoefficient = finalCoefficient / 10n;
+      finalExponent = finalExponent + 1;
+    }
+    encodeInput = finalCoefficient.toString() + "e" + finalExponent;
+    notation = finalCoefficient + " × 10" + toSuperscript(finalExponent);
   }
  
   if (notation !== null) {
@@ -398,8 +401,8 @@ export function calculate(operation, a, b, options = {}) {
     notation: notation,
     binary: formats.binary,
     hex: formats.hex,
-    coefficient: rounded.coefficient === null ? null : rounded.coefficient.toString(),
-    exponent: rounded.exponent,
+    coefficient: finalCoefficient === null ? null : finalCoefficient.toString(),
+    exponent: finalExponent,
     overflow: rounded.overflow,
     underflow: rounded.underflow,
     steps: steps
