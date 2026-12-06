@@ -1,335 +1,518 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IEEE 754 Decimal32 & Rounding Simulator</title>
- 
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      max-width: 650px;
-      margin: 50px auto;
-      padding: 20px;
-    }
- 
-    h1 {
-      text-align: center;
-    }
- 
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 25px;
-      border-bottom: 2px solid #ddd;
-    }
- 
-    .tab-btn {
-      flex: 1;
-      margin-top: 0;
-      background: #f3f4f6;
-      color: #333;
-      border: 1px solid #ddd;
-      border-bottom: none;
-      font-weight: bold;
-    }
- 
-    .tab-btn.active {
-      background: #2563eb;
-      color: white;
-      border-color: #2563eb;
-    }
- 
-    .tab-panel {
-      display: none;
-    }
- 
-    .tab-panel.active {
-      display: block;
-    }
- 
-    label {
-      display: block;
-      margin-top: 15px;
-      font-weight: bold;
-    }
- 
-    input, select, button {
-      width: 100%;
-      padding: 12px;
-      margin-top: 5px;
-      box-sizing: border-box;
-    }
- 
-    button {
-      margin-top: 20px;
-      background: #2563eb;
-      color: white;
-      border: none;
-      cursor: pointer;
-    }
- 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 25px;
-    }
- 
-    th, td {
-      padding: 12px;
-      border: 1px solid #ddd;
-      text-align: left;
-    }
- 
-    .mono {
-      font-family: monospace;
-      word-break: break-all;
-    }
- 
-    .error {
-      color: red;
-    }
- 
-    .steps {
-      padding-left: 28px;
-      word-break: normal;
-      overflow-wrap: anywhere;
-    }
- 
-    .steps li {
-      margin: 8px 0;
-      padding: 10px 12px;
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 4px;
-    }
- 
-    .steps li strong {
-      display: block;
-      margin-bottom: 4px;
-    }
- 
-    .steps li div {
-      margin: 2px 0;
-    }
-  </style>
+  <title>CSARCH2 Case Study #2</title>
+  <link rel="stylesheet" href="./style.css">
 </head>
- 
+
 <body>
- 
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="tab-decimal32">Decimal32 Converter</button>
-    <button class="tab-btn" data-tab="tab-rounding">Rounding Methods</button>
-    <button class="tab-btn" data-tab="tab-arithmetic">Subtraction & Division</button>
-  </div>
- 
-  <!-- Tab 1: IEEE 754 Decimal32 Converter -->
-  <section id="tab-decimal32" class="tab-panel active">
-    <h1>IEEE 754 Decimal32 Converter</h1>
- 
-    <label>Enter Decimal Number (or Infinity, NaN, sNaN)</label>
-    <input id="dec32-input" value="12.345">
- 
-    <button id="convert-dec32">Convert to Decimal32</button>
- 
-    <p id="dec32-error" class="error"></p>
- 
-    <table>
-      <thead>
-        <tr>
-          <th>Representation</th>
-          <th>Output</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Binary (Spaced)</td>
-          <td id="dec32-binary" class="mono"></td>
-        </tr>
-        <tr>
-          <td>Hexadecimal</td>
-          <td id="dec32-hex" class="mono"></td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
- 
-  <!-- Tab 2: Rounding Methods -->
-  <section id="tab-rounding" class="tab-panel">
-    <h1>Rounding Methods Simulator</h1>
- 
-    <label>Input Format</label>
-    <select id="format">
-      <option value="decimal">Decimal</option>
-      <option value="binary">Binary</option>
-    </select>
- 
-    <label>Enter Number</label>
-    <input id="number" value="12.345">
- 
-    <label>Digits/Bits After the Point</label>
-    <input
-      id="precision"
-      type="number"
-      min="0"
-      max="100"
-      value="2"
-    >
- 
-    <button id="calculate">Calculate</button>
- 
-    <p id="error" class="error"></p>
- 
-    <table>
-      <thead>
-        <tr>
-          <th>Rounding Method</th>
-          <th>Result</th>
-        </tr>
-      </thead>
-      <tbody id="results"></tbody>
-    </table>
-  </section>
- 
-  
-  <!-- Tab 3: Subtraction & Division -->
-  <section id="tab-arithmetic" class="tab-panel">
-    <h1>Subtraction &amp; Division</h1>
- 
-    <label>Operation</label>
-    <select id="arith-op">
-      <option value="subtract">Subtraction (A − B)</option>
-      <option value="divide">Division (A ÷ B)</option>
-    </select>
- 
-    <label>Operand A Format</label>
-    <select id="arith-a-format">
-      <option value="decimal">Decimal</option>
-      <option value="hex">IEEE 754 Hexadecimal (8 digits)</option>
-    </select>
- 
-    <label>Operand A</label>
-    <input id="arith-a" value="12.5">
- 
-    <label>Operand B Format</label>
-    <select id="arith-b-format">
-      <option value="decimal">Decimal</option>
-      <option value="hex">IEEE 754 Hexadecimal (8 digits)</option>
-    </select>
- 
-    <label>Operand B</label>
-    <input id="arith-b" value="3.25">
- 
-    <button id="arith-calc">Calculate</button>
- 
-    <p id="arith-error" class="error"></p>
- 
-    <table>
-      <thead>
-        <tr>
-          <th>Representation</th>
-          <th>Output</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>Decimal</td><td id="arith-result" class="mono"></td></tr>
-        <tr><td>Decimal32 Form</td><td id="arith-notation" class="mono"></td></tr>
-        <tr><td>Binary (Spaced)</td><td id="arith-binary" class="mono"></td></tr>
-        <tr><td>Hexadecimal</td><td id="arith-hex" class="mono"></td></tr>
-        <tr><td>Overflow / Underflow</td><td id="arith-flags"></td></tr>
-      </tbody>
-    </table>
- 
-    <h3>Step-by-Step Solution</h3>
-    <ol id="arith-steps" class="steps mono"></ol>
-  </section>
- 
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="site-brand">
+      <div>
+        <div class="eyebrow">CSARCH2 | Group 4</div>
+        <div class="site-title">Decimal 32-bit Floating-Point Machine</div>
+      </div>
+    </div>
+
+    <span class="header-pill">IEEE 754 · MACHINE 4</span>
+  </header>
+
+  <main class="app-shell">
+
+    <!-- INTRODUCTION -->
+    <div class="intro">
+      <div class="section-kicker">
+        INTERACTIVE COMPUTING MACHINE
+      </div>
+
+      <h1>Explore decimal floating-point operations.</h1>
+
+      <p>
+        Convert, round, and calculate with IEEE 754
+        Decimal32 representations.
+      </p>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="tabs" aria-label="Simulator modules">
+      <button class="tab-btn active" data-tab="tab-decimal32">
+        Decimal32 Converter
+      </button>
+
+      <button class="tab-btn" data-tab="tab-rounding">
+        Rounding Methods
+      </button>
+
+      <button class="tab-btn" data-tab="tab-arithmetic">
+        Subtraction &amp; Division
+      </button>
+    </nav>
+
+    <!-- MODULE 01: DECIMAL32 CONVERTER -->
+    <section id="tab-decimal32" class="tab-panel active">
+
+      <div class="panel-heading">
+        <span class="section-kicker">MODULE 01</span>
+
+        <h2>IEEE 754 Decimal32 Converter</h2>
+
+        <p>
+          Convert decimal values to 32-bit binary
+          and hexadecimal representations.
+        </p>
+      </div>
+
+      <div class="calculator-layout">
+
+        <!-- LEFT: INPUT PARAMETERS -->
+        <div class="input-section">
+          <h3>Input Parameters</h3>
+
+          <label for="dec32-input">
+            Enter Decimal Number
+          </label>
+
+          <input
+            id="dec32-input"
+            value="12.345"
+            placeholder="12.345, Infinity, NaN"
+          >
+
+          <p class="hint">
+            Supports decimal numbers and special cases
+            such as Infinity, NaN, and sNaN.
+          </p>
+
+          <button
+            id="convert-dec32"
+            class="calculate-btn"
+          >
+            Convert to Decimal32
+          </button>
+
+          <p
+            id="dec32-error"
+            class="error"
+            role="alert"
+          ></p>
+        </div>
+
+        <!-- RIGHT: CONVERSION RESULTS -->
+        <div class="result-section">
+
+          <div class="result-heading">
+            <h3>Results</h3>
+            <span class="result-tag">32-BIT</span>
+          </div>
+
+          <div class="result-card">
+            <span class="result-label">
+              Binary (Spaced)
+            </span>
+
+            <div
+              id="dec32-binary"
+              class="result-value mono"
+            >—</div>
+          </div>
+
+          <div class="result-card">
+            <span class="result-label">
+              Hexadecimal
+            </span>
+
+            <div
+              id="dec32-hex"
+              class="result-value mono"
+            >—</div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 02: ROUNDING METHODS -->
+    <section id="tab-rounding" class="tab-panel">
+
+      <div class="panel-heading">
+        <span class="section-kicker">MODULE 02</span>
+
+        <h2>Rounding Methods Simulator</h2>
+
+        <p>
+          Compare four rounding methods on
+          decimal and binary inputs.
+        </p>
+      </div>
+
+      <div class="calculator-layout">
+
+        <!-- LEFT: INPUT PARAMETERS -->
+        <div class="input-section">
+          <h3>Input Parameters</h3>
+
+          <label for="format">
+            Input Format
+          </label>
+
+          <select id="format">
+            <option value="decimal">Decimal</option>
+            <option value="binary">Binary</option>
+          </select>
+
+          <label for="number">
+            Enter Number
+          </label>
+
+          <input
+            id="number"
+            value="12.345"
+          >
+
+          <label for="precision">
+            Digits/Bits After the Point
+          </label>
+
+          <input
+            id="precision"
+            type="number"
+            min="0"
+            max="100"
+            value="2"
+          >
+
+          <p class="hint">
+            Fractional digits or bits to retain.
+          </p>
+
+          <button
+            id="calculate"
+            class="calculate-btn"
+          >
+            Calculate Rounding
+          </button>
+
+          <p
+            id="error"
+            class="error"
+            role="alert"
+          ></p>
+        </div>
+
+        <!-- RIGHT: ROUNDING RESULTS -->
+        <div class="result-section">
+
+          <div class="result-heading">
+            <h3>Results</h3>
+            <span class="result-tag">4 METHODS</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rounding Method</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+
+              <tbody id="results"></tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </section>
+    <!-- MODULE 03: SUBTRACTION & DIVISION -->
+    <section id="tab-arithmetic" class="tab-panel">
+
+      <div class="panel-heading">
+        <span class="section-kicker">MODULE 03</span>
+
+        <h2>Subtraction &amp; Division</h2>
+
+        <p>
+          Perform operations and inspect
+          the resulting representations.
+        </p>
+      </div>
+
+      <div class="calculator-layout">
+
+        <!-- LEFT: INPUT PARAMETERS -->
+        <div class="input-section">
+          <h3>Input Parameters</h3>
+
+          <label for="arith-op">
+            Operation
+          </label>
+
+          <select id="arith-op">
+            <option value="subtract">
+              Subtraction (A − B)
+            </option>
+
+            <option value="divide">
+              Division (A ÷ B)
+            </option>
+          </select>
+
+          <!-- OPERAND A -->
+          <div class="field-divider">
+            OPERAND A
+          </div>
+
+          <label for="arith-a-format">
+            Input Format
+          </label>
+
+          <select id="arith-a-format">
+            <option value="decimal">Decimal</option>
+
+            <option value="hex">
+              IEEE 754 Hexadecimal (8 digits)
+            </option>
+          </select>
+
+          <label for="arith-a">
+            Operand A
+          </label>
+
+          <input
+            id="arith-a"
+            value="12.5"
+          >
+
+          <!-- OPERAND B -->
+          <div class="field-divider">
+            OPERAND B
+          </div>
+
+          <label for="arith-b-format">
+            Input Format
+          </label>
+
+          <select id="arith-b-format">
+            <option value="decimal">Decimal</option>
+
+            <option value="hex">
+              IEEE 754 Hexadecimal (8 digits)
+            </option>
+          </select>
+
+          <label for="arith-b">
+            Operand B
+          </label>
+
+          <input
+            id="arith-b"
+            value="3.25"
+          >
+
+          <button
+            id="arith-calc"
+            class="calculate-btn"
+          >
+            Calculate Arithmetic
+          </button>
+
+          <p
+            id="arith-error"
+            class="error"
+            role="alert"
+          ></p>
+        </div>
+
+        <!-- RIGHT: ARITHMETIC RESULTS -->
+        <div class="result-section">
+
+          <div class="result-heading">
+            <h3>Results</h3>
+            <span class="result-tag">DECIMAL32</span>
+          </div>
+
+          <div class="result-card">
+            <span class="result-label">
+              Decimal Result
+            </span>
+
+            <div
+              id="arith-result"
+              class="result-value mono"
+            >—</div>
+          </div>
+
+          <div class="result-card">
+            <span class="result-label">
+              Decimal32 Form
+            </span>
+
+            <div
+              id="arith-notation"
+              class="result-value mono"
+            >—</div>
+          </div>
+
+          <div class="result-card">
+            <span class="result-label">
+              Binary (Spaced)
+            </span>
+
+            <div
+              id="arith-binary"
+              class="result-value mono"
+            >—</div>
+          </div>
+
+          <div class="result-card">
+            <span class="result-label">
+              Hexadecimal
+            </span>
+
+            <div
+              id="arith-hex"
+              class="result-value mono"
+            >—</div>
+          </div>
+
+          <div class="result-card">
+            <span class="result-label">
+              Overflow / Underflow
+            </span>
+
+            <div
+              id="arith-flags"
+              class="result-value"
+            >—</div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    BANDIGAN · FELIX · GEMAL · JUNSAY
+  </footer>
+
+  <!-- JAVASCRIPT -->
   <script type="module">
+
+    // Import calculation modules
     import { roundAll } from "./js/rounding.js";
     import { decimalToDecimal32 } from "./js/decimal32.js";
     import { calculate } from "./js/arithmetic.js";
- 
+
+    // Helper function
     const $ = id => document.getElementById(id);
- 
-    // --- Tab Switching ---
+
+
+    // TAB SWITCHING
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
- 
+
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.remove("active");
+        });
+
+        document.querySelectorAll(".tab-panel").forEach(p => {
+          p.classList.remove("active");
+        });
+
         btn.classList.add("active");
         $(btn.dataset.tab).classList.add("active");
+
       });
     });
- 
-    // --- Decimal32 Converter Logic ---
+
+    // MODULE 01: DECIMAL32 CONVERTER
     $("convert-dec32").addEventListener("click", () => {
+
+      // Clear previous results
       $("dec32-error").textContent = "";
       $("dec32-binary").textContent = "";
       $("dec32-hex").textContent = "";
- 
+
       try {
-        const result = decimalToDecimal32($("dec32-input").value);
+        const result = decimalToDecimal32(
+          $("dec32-input").value
+        );
+
         $("dec32-binary").textContent = result.binary;
         $("dec32-hex").textContent = result.hex;
+
       } catch (error) {
         $("dec32-error").textContent = error.message;
       }
     });
- 
+
+    // Initial conversion
     $("convert-dec32").click();
- 
-    // --- Rounding Methods Logic ---
+    // MODULE 02: ROUNDING METHODS
     $("calculate").addEventListener("click", () => {
+
+      // Clear previous results
       $("error").textContent = "";
       $("results").replaceChildren();
- 
+
       try {
         const results = roundAll(
           $("number").value,
           $("format").value,
           Number($("precision").value)
         );
- 
+
         const methods = [
           ["Chopping", results.chopping],
           ["Round-up (+Infinity)", results.roundUp],
           ["Round-down (-Infinity)", results.roundDown],
           ["Round-to-nearest ties-to-even", results.nearestEven]
         ];
- 
+
         methods.forEach(([method, result]) => {
+
           const row = document.createElement("tr");
- 
+
           const methodCell = document.createElement("td");
           methodCell.textContent = method;
- 
+
           const resultCell = document.createElement("td");
           resultCell.textContent = result;
- 
+
           row.appendChild(methodCell);
           row.appendChild(resultCell);
- 
+
           $("results").appendChild(row);
+
         });
- 
+
       } catch (error) {
         $("error").textContent = error.message;
       }
     });
- 
+
+    // Initial rounding calculation
     $("calculate").click();
- 
-    // --- Subtraction & Division Logic ---
+
+    // MODULE 03: SUBTRACTION & DIVISION
     $("arith-calc").addEventListener("click", () => {
+
+      // Clear previous results
       $("arith-error").textContent = "";
       $("arith-result").textContent = "";
       $("arith-notation").textContent = "";
       $("arith-binary").textContent = "";
       $("arith-hex").textContent = "";
       $("arith-flags").textContent = "";
-      $("arith-steps").replaceChildren();
- 
+
       try {
         const out = calculate(
           $("arith-op").value,
@@ -340,42 +523,35 @@
             bFormat: $("arith-b-format").value
           }
         );
- 
+
         $("arith-result").textContent = out.result;
-        $("arith-notation").textContent = out.notation === null ? "N/A" : out.notation;
+
+        $("arith-notation").textContent =
+          out.notation === null ? "N/A" : out.notation;
+
         $("arith-binary").textContent = out.binary;
         $("arith-hex").textContent = out.hex;
- 
+
+        // Check overflow and underflow
         if (out.overflow) {
           $("arith-flags").textContent = "Overflow";
+
         } else if (out.underflow) {
           $("arith-flags").textContent = "Underflow";
+
         } else {
           $("arith-flags").textContent = "None";
         }
- 
-        out.steps.forEach(step => {
-          const li = document.createElement("li");
- 
-          const title = document.createElement("strong");
-          title.textContent = step.title;
-          li.appendChild(title);
- 
-          step.lines.forEach(line => {
-            const div = document.createElement("div");
-            div.textContent = line;
-            li.appendChild(div);
-          });
- 
-          $("arith-steps").appendChild(li);
-        });
+
       } catch (error) {
         $("arith-error").textContent = error.message;
       }
     });
- 
+
+    // Initial arithmetic calculation
     $("arith-calc").click();
+
   </script>
- 
+
 </body>
 </html>
