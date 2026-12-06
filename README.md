@@ -28,7 +28,8 @@ A web-based application that simulates a **Decimal 32-bit Floating-Point Machine
 ### IEEE 754 Architecture
 
 For a 32-bit floating-point number, the bit allocation is as follows:
-[ 1 bit Sign ] [ 8 bits Exponent ] [ 23 bits Mantissa ]
+<1 bit Sign> <8 bits Exponent> <23 bits Mantissa>
+
 The value is calculated as:
 \[
 Value = (-1)^{Sign} \times 2^{(Exponent - 127)} \times (1.Mantissa)
