@@ -19,6 +19,7 @@ A web-based application that simulates a **Decimal 32-bit Floating-Point Machine
 ## Live Deployment
 
 ## Video Walkthrough
+https://youtu.be/6lFRgngIztE
 
 ## 💻 Tech Stack
 *   **HTML:** For the GUI structure and tabbed interface.
