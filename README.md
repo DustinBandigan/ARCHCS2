@@ -25,15 +25,17 @@ A web-based application that simulates a **Decimal 32-bit Floating-Point Machine
 *   **CSS:** For styling and responsive layout.
 *   **JavaScript (ES6 Modules):** For the core IEEE 754 mathematical engine. Custom bitwise logic was written to simulate the hardware ALU (Arithmetic Logic Unit) for accurate step-by-step outputs without relying solely on built-in language math functions.
 
-### IEEE 754 Architecture
+### IEEE 754 Architecture (32-bit Floating-Point)
 
-For a 32-bit floating-point number, the bit allocation is as follows:
-<1 bit Sign> <8 bits Exponent> <23 bits Mantissa>
+A 32-bit floating-point number follows the IEEE 754 standard and is divided into three parts:
 
-The value is calculated as:
-\[
-Value = (-1)^{Sign} \times 2^{(Exponent - 127)} \times (1.Mantissa)
-\]
+- **Sign (1 bit):** Determines whether the number is positive (0) or negative (1).
+- **Exponent (8 bits):** Represents the exponent using a bias of 127.
+- **Mantissa (23 bits):** Represents the fractional part of the significand.
+
+**Bit Allocation:**
+```text
+| Sign (1 bit) | Exponent (8 bits) | Mantissa (23 bits) |
 
 ---
 
