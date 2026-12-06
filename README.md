@@ -16,15 +16,13 @@ A web-based application that simulates a **Decimal 32-bit Floating-Point Machine
 | **Rounding Modes** | 4 Methods | Chopping, Round-up, Round-down, Ties-to-Even |
 | **Arithmetic Ops** | Subtraction, Division | Step-by-step solution displayed |
 
-## Live Deployment
-
 ## Video Walkthrough
 https://youtu.be/6lFRgngIztE
 
 ## 💻 Tech Stack
 *   **HTML:** For the GUI structure and tabbed interface.
 *   **CSS:** For styling and responsive layout.
-*   **JavaScript (ES6 Modules):** For the core IEEE 754 mathematical engine. Custom bitwise logic was written to simulate the hardware ALU (Arithmetic Logic Unit) for accurate step-by-step outputs without relying solely on built-in language math functions.
+*   **JavaScript:** For the core IEEE 754 mathematical engine. Custom bitwise logic was written to simulate the hardware ALU (Arithmetic Logic Unit) for accurate step-by-step outputs without relying solely on built-in language math functions.
 
 ### IEEE 754 Architecture (32-bit Floating-Point)
 
@@ -68,12 +66,116 @@ Let `n` = the target number of mantissa bits to keep for the rounding module.
 ### b. Rounding Methods Module
 - **Decimal Input:** `1.23456789` rounded to 4 digits.
 - **Binary Input:** `-101.1011` rounded to 2 bits.
+- **Edge Case (Exact Half):** Testing exact ties (e.g., `1.25` at 1 digit) to prove the "ties-to-even" logic correctly rounds to `1.2` instead of `1.3`.
+- **Edge Case (Target = 23 bits):** Verifying that no rounding occurs when the target precision matches the maximum IEEE 754 mantissa length.
+
+### c. Arithmetic Module
+- **Normal Subtraction:** `12.5 - 3.75` (Demonstrates exponent alignment and mantissa subtraction).
+- **Normal Division:** `10.0 / 4.0` (Demonstrates exponent subtraction and mantissa long division).
+- **Hexadecimal Input Subtraction:** `0x41480000 - 0x40700000` (Proves hex parsing and conversion works).
+- **Hexadecimal Input Division:** `0x41200000 / 0x40800000` (Proves hex division works).
+- **Special Case (Division by Zero):** `10 / 0` (Proves special case `Infinity` generation).
+- **Special Case (NaN Generation):** `0 / 0` (Proves `NaN` generation).
+
+---
 
 ## Analysis & Results
 
 All results below assume the custom JavaScript ALU engine is handling the logic, rather than relying on built-in JavaScript math shortcuts. The tests were conducted using the default 32-bit single-precision configuration.
 
+### Test Case A — Subtraction (`12.5 - 3.75`)
 
+**Access Pattern / Input:**
+- Operand 1: `12.5` (Binary: `0 | 10000010 | 1001000...`)
+- Operand 2: `3.75` (Binary: `0 | 10000000 | 1110000...`)
+
+**Step-by-Step Results:**
+1.  **Exponent Alignment:**
+    *   The exponent difference is 2 (130 - 128). 
+    *   The mantissa of the smaller number (3.75) is shifted right by 2 bits to align the binary points.
+2.  **Mantissa Subtraction:**
+    *   The hidden bits (`1.`) are added to both mantissas. 
+    *   The aligned mantissas are subtracted via two's complement logic.
+3.  **Normalization:**
+    *   The result is normalized by shifting the mantissa left and decrementing the exponent until the leading bit is `1`.
+4.  **Final Result:** `8.75` → `0 | 10000010 | 00011000000000000000000`
+
+**Analysis:**
+- The custom ALU successfully handles the right-shift of the smaller operand to match the larger exponent. This prevents the loss of precision that would occur if the smaller number were simply truncated. The normalization step correctly identifies that the result requires a different exponent than the original operands.
+
+### Test Case B — Rounding (`1.25` rounded to 1 digit)
+
+**Results:**
+
+| Method | Result | Reasoning |
+|--------|--------|-----------|
+| **Chopping** | `1.2` | Truncates the `5`. |
+| **Round-up** | `1.3` | Always rounds away from zero if remainder > 0. |
+| **Round-down** | `1.2` | Always rounds toward zero. |
+| **Ties-to-Even** | `1.2` | The discarded portion is exactly half. The preceding digit `2` is even, so it remains `2`. |
+
+**Analysis:**
+- Standard rounding (e.g., `Math.round()` in JavaScript) would round `1.25` to `1.3`. However, true IEEE 754 "ties-to-even" logic checks the Least Significant Bit (LSB). Because `2` is even, it stays `2`. This prevents statistical bias in long calculations, which is the primary reason the IEEE 754 standard mandates this approach.
+
+### Test Case C — Division (`10.0 / 4.0`)
+
+**Step-by-Step Results:**
+1.  **Exponent Calculation:**
+    *   Exp(10.0) = 130, Exp(4.0) = 129.
+    *   New Exp = 130 - 129 + 127 (Bias) = 128.
+2.  **Mantissa Long Division:**
+    *   The ALU performs binary long division on the 24-bit mantissas (including hidden bits).
+    *   The remainder is tracked to determine the Guard, Round, and Sticky bits.
+3.  **Final Result:** `2.5` → `0 | 10000000 | 01000000000000000000000`
+
+**Analysis:**
+- The division algorithm correctly subtracts the exponents and adds the bias back. The mantissa division mimics hardware long division to maintain 32-bit precision. This method is more accurate than simply dividing the decimal values and converting the result, as it preserves intermediate precision.
+
+### Test Case D — Special Cases (Division by Zero & NaN)
+
+**Results:**
+
+| Input | Operation | Decimal Output | Binary Output |
+|-------|-----------|----------------|---------------|
+| `10 / 0` | Division | `Infinity` | `0 | 11111111 | 00000000000000000000000` |
+| `-10 / 0` | Division | `-Infinity` | `1 | 11111111 | 00000000000000000000000` |
+| `0 / 0` | Division | `NaN` | `0 | 11111111 | 10000000000000000000000` |
+
+**Analysis:**
+- The custom ALU correctly detects division by zero and generates the appropriate Infinity representation. The `0 / 0` case correctly generates `NaN`. This proves the system handles special cases as required by the project specifications.
+
+### Test Case E — Hexadecimal Input Parsing
+
+**Access Pattern / Input:**
+- Operand 1: `0x41480000` (Decimal Equivalent: `12.5`)
+- Operand 2: `0x40700000` (Decimal Equivalent: `3.75`)
+
+**Results:**
+- The subtraction result matches the decimal input test case perfectly.
+- **Final Result:** `0x410C0000` (Decimal Equivalent: `8.75`)
+
+**Analysis:**
+- The parsing engine correctly identifies the `0x` prefix, converts the hex string to a 32-bit unsigned integer, and extracts the sign, exponent, and mantissa. This proves the system accepts multiple input formats as required.
+
+---
+
+## Module Comparison Summary
+
+### Rounding Methods Comparison
+
+| Method | Description | Use Case |
+|--------|-------------|----------|
+| **Chopping** | Drops extra bits entirely. | Fastest, but introduces large bias. |
+| **Round-up** | Always rounds away from zero. | Overestimates values. |
+| **Round-down** | Always rounds toward zero. | Underestimates values. |
+| **Ties-to-Even** | IEEE 754 Standard. Rounds to nearest, ties to even LSB. | Most accurate for scientific computing. |
+
+### Arithmetic Engine Performance
+
+| Operation | Complexity | Special Case Handling |
+|-----------|------------|-----------------------|
+| **Subtraction** | Medium (Requires alignment & normalization) | Handled (Inf, NaN, Zero) |
+| **Division** | High (Requires long division & remainder tracking) | Handled (Div by Zero → Inf) |
 
 
 
